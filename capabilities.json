@@ -1,0 +1,350 @@
+{
+    "dataRoles": [
+        {
+            "displayName": "Fields to search",
+            "name": "fields",
+            "kind": "Grouping",
+            "description": "One or more columns. A pasted value selects a row when it matches any of these fields."
+        }
+    ],
+    "dataViewMappings": [
+        {
+            "conditions": [
+                {
+                    "fields": {
+                        "max": 5
+                    }
+                }
+            ],
+            "table": {
+                "rows": {
+                    "select": [
+                        {
+                            "for": {
+                                "in": "fields"
+                            }
+                        }
+                    ],
+                    "dataReductionAlgorithm": {
+                        "window": {
+                            "count": 30000
+                        }
+                    }
+                }
+            }
+        }
+    ],
+    "objects": {
+        "general": {
+            "properties": {
+                "filter": {
+                    "type": {
+                        "filter": true
+                    }
+                }
+            }
+        },
+        "header": {
+            "properties": {
+                "showHeading": {
+                    "type": {
+                        "bool": true
+                    }
+                },
+                "headingText": {
+                    "type": {
+                        "text": true
+                    }
+                },
+                "headingFontSize": {
+                    "type": {
+                        "formatting": {
+                            "fontSize": true
+                        }
+                    }
+                },
+                "headingColor": {
+                    "type": {
+                        "fill": {
+                            "solid": {
+                                "color": true
+                            }
+                        }
+                    }
+                },
+                "headingBold": {
+                    "type": {
+                        "bool": true
+                    }
+                },
+                "headingAlign": {
+                    "type": {
+                        "enumeration": [
+                            {
+                                "value": "left",
+                                "displayName": "Left"
+                            },
+                            {
+                                "value": "center",
+                                "displayName": "Center"
+                            },
+                            {
+                                "value": "right",
+                                "displayName": "Right"
+                            }
+                        ]
+                    }
+                },
+                "showDescription": {
+                    "type": {
+                        "bool": true
+                    }
+                },
+                "descriptionText": {
+                    "type": {
+                        "text": true
+                    }
+                },
+                "descriptionFontSize": {
+                    "type": {
+                        "formatting": {
+                            "fontSize": true
+                        }
+                    }
+                },
+                "descriptionColor": {
+                    "type": {
+                        "fill": {
+                            "solid": {
+                                "color": true
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "matching": {
+            "properties": {
+                "mode": {
+                    "type": {
+                        "enumeration": [
+                            {
+                                "value": "contains",
+                                "displayName": "Contains"
+                            },
+                            {
+                                "value": "exact",
+                                "displayName": "Exact match"
+                            },
+                            {
+                                "value": "startsWith",
+                                "displayName": "Starts with"
+                            },
+                            {
+                                "value": "endsWith",
+                                "displayName": "Ends with"
+                            }
+                        ]
+                    }
+                },
+                "caseSensitive": {
+                    "type": {
+                        "bool": true
+                    }
+                },
+                "quotedIsExact": {
+                    "type": {
+                        "bool": true
+                    }
+                }
+            }
+        },
+        "input": {
+            "properties": {
+                "splitOnComma": {
+                    "type": {
+                        "bool": true
+                    }
+                },
+                "splitOnSemicolon": {
+                    "type": {
+                        "bool": true
+                    }
+                },
+                "splitOnPipe": {
+                    "type": {
+                        "bool": true
+                    }
+                },
+                "splitOnSpace": {
+                    "type": {
+                        "bool": true
+                    }
+                },
+                "autoApply": {
+                    "type": {
+                        "bool": true
+                    }
+                },
+                "placeholder": {
+                    "type": {
+                        "text": true
+                    }
+                },
+                "resizableInput": {
+                    "type": {
+                        "bool": true
+                    }
+                }
+            }
+        },
+        "emptyState": {
+            "properties": {
+                "emptyUntilSelected": {
+                    "type": {
+                        "bool": true
+                    }
+                },
+                "showReaderToggle": {
+                    "type": {
+                        "bool": true
+                    }
+                },
+                "showMessage": {
+                    "type": {
+                        "bool": true
+                    }
+                },
+                "messageText": {
+                    "type": {
+                        "text": true
+                    }
+                }
+            }
+        },
+        "layout": {
+            "properties": {
+                "showExpandButton": {
+                    "type": {
+                        "bool": true
+                    }
+                },
+                "adaptiveLayout": {
+                    "type": {
+                        "bool": true
+                    }
+                }
+            }
+        },
+        "display": {
+            "properties": {
+                "showModeToggle": {
+                    "type": {
+                        "bool": true
+                    }
+                },
+                "showNotFound": {
+                    "type": {
+                        "bool": true
+                    }
+                },
+                "showCounts": {
+                    "type": {
+                        "bool": true
+                    }
+                },
+                "fontSize": {
+                    "type": {
+                        "formatting": {
+                            "fontSize": true
+                        }
+                    }
+                },
+                "fontColor": {
+                    "type": {
+                        "fill": {
+                            "solid": {
+                                "color": true
+                            }
+                        }
+                    }
+                },
+                "background": {
+                    "type": {
+                        "fill": {
+                            "solid": {
+                                "color": true
+                            }
+                        }
+                    }
+                },
+                "chipColor": {
+                    "type": {
+                        "fill": {
+                            "solid": {
+                                "color": true
+                            }
+                        }
+                    }
+                },
+                "excludeChipColor": {
+                    "type": {
+                        "fill": {
+                            "solid": {
+                                "color": true
+                            }
+                        }
+                    }
+                },
+                "notFoundColor": {
+                    "type": {
+                        "fill": {
+                            "solid": {
+                                "color": true
+                            }
+                        }
+                    }
+                },
+                "accentColor": {
+                    "type": {
+                        "fill": {
+                            "solid": {
+                                "color": true
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "state": {
+            "properties": {
+                "tokens": {
+                    "type": {
+                        "text": true
+                    }
+                },
+                "exclude": {
+                    "type": {
+                        "bool": true
+                    }
+                },
+                "signature": {
+                    "type": {
+                        "text": true
+                    }
+                }
+            }
+        }
+    },
+    "supportsHighlight": false,
+    "supportsKeyboardFocus": true,
+    "supportsEmptyDataView": true,
+    "supportsMultiVisualSelection": false,
+    "suppressDefaultTitle": false,
+    "sorting": {
+        "default": {}
+    },
+    "privileges": [],
+    "supportsLandingPage": true,
+    "supportsSynchronizingFilterState": true
+}

@@ -1,0 +1,40 @@
+{
+  "name": "multi-select-list-slicer",
+  "description": "Power BI custom visual: Multi Select List Slicer - paste a list of values and filter one or more fields.",
+  "version": "1.0.0.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/janmejoykar1807/multi-select-list-slicer"
+  },
+  "license": "SEE LICENSE IN LICENSE",
+  "scripts": {
+    "pbiviz": "pbiviz",
+    "start": "pbiviz start",
+    "package": "pbiviz package",
+    "lint": "npx eslint .",
+    "test": "jest",
+    "audit:prod": "npm audit --omit=dev",
+    "eslint": "npx eslint ."
+  },
+  "dependencies": {
+    "powerbi-models": "^2.2.0",
+    "powerbi-visuals-api": "5.11.1",
+    "powerbi-visuals-utils-formattingmodel": "6.0.4"
+  },
+  "devDependencies": {
+    "@types/jest": "^30.0.0",
+    "@typescript-eslint/eslint-plugin": "^8.8.0",
+    "eslint": "^9.11.1",
+    "eslint-plugin-powerbi-visuals": "^1.0.0",
+    "jest": "^30.5.2",
+    "jest-environment-jsdom": "^30.5.2",
+    "ts-jest": "^29.4.15",
+    "typescript": "5.5.4"
+  },
+  "overrides": {
+    "glob": "^15.0.3",
+    "minimatch": "^11.0.12"
+  },
+  "private": true,
+  "author": "Janmejoy Kar"
+}

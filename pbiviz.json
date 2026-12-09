@@ -1,0 +1,26 @@
+{
+    "visual": {
+        "name": "multiSelectListSlicer",
+        "displayName": "Multi Select List Slicer",
+        "guid": "multiSelectListSlicerC2D60AE90DC145EFA276F8A1C4C3B15C",
+        "visualClassName": "Visual",
+        "version": "1.0.0.0",
+        "description": "Paste or type a list of values (Excel, CSV, SQL lists, quoted strings) and filter the report on one or more fields. Contains, exact, starts-with, ends-with and wildcard (* ?) matching, Include/Exclude, not-found highlighting, custom heading and description, resizable input, focus mode, and an optional empty state that shows no data until values are entered.",
+        "supportUrl": "https://github.com/janmejoykar1807/multi-select-list-slicer/issues",
+        "gitHubUrl": "https://github.com/janmejoykar1807/multi-select-list-slicer"
+    },
+    "apiVersion": "5.11.1",
+    "author": {
+        "name": "Janmejoy Kar",
+        "email": "your-support-email@example.com"
+    },
+    "assets": {
+        "icon": "assets/icon.png"
+    },
+    "externalJS": null,
+    "style": "style/visual.less",
+    "capabilities": "capabilities.json",
+    "dependencies": null,
+    "stringResources": [],
+    "version": "1.0.0.0"
+}

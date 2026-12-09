@@ -1,0 +1,48 @@
+Multi Select List Slicer for Power BI
+Copyright (c) 2026 Janmejoy Kar. All rights reserved.
+
+1. Source code
+
+The source code in this repository is published so that it can be read and
+reviewed. It is not open source. No license is granted to copy, modify,
+merge, publish, distribute, sublicense or sell the source code, in whole or in
+part, or to create derivative works from it, without prior written permission
+from the copyright holder.
+
+2. Use of the visual
+
+You may use the official compiled visual (the .pbiviz file published in the
+Releases section of https://github.com/janmejoykar1807/multi-select-list-slicer,
+or the listing published by the copyright holder on Microsoft AppSource) in
+Power BI reports and dashboards, for personal or commercial purposes, free of
+charge.
+
+You may not:
+  a. modify, decompile or repackage the visual;
+  b. distribute the visual under another name, brand or author;
+  c. sell, rent or sublicense the visual, alone or as part of another product.
+
+Sharing reports that contain the visual is permitted.
+
+3. Contributions
+
+Issues and suggestions are welcome. By submitting a pull request you agree
+that the copyright holder may use, modify and distribute your contribution as
+part of this project under these terms.
+
+4. Third-party components
+
+This project depends on third-party packages (for example powerbi-visuals-api,
+powerbi-visuals-utils-formattingmodel and powerbi-models), which remain under
+their own licenses. Those licenses are not affected by this notice.
+
+5. No warranty
+
+THE VISUAL AND SOURCE CODE ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO
+EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY ARISING FROM, OUT OF OR IN CONNECTION WITH THE VISUAL OR ITS USE.
+
+For permissions beyond these terms, open an issue at
+https://github.com/janmejoykar1807/multi-select-list-slicer/issues
