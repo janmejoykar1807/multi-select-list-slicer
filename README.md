@@ -70,7 +70,7 @@ The visual loads distinct values in 30,000-row windows and calls `fetchMoreData`
 ```bash
 npm install -g powerbi-visuals-tools   # latest
 npm install
-npm test               # 25 unit + DOM tests (parser, matcher, filters, visual flow)
+npm test               # 31 unit + DOM tests (parser, matcher, filters, visual flow)
 npm run eslint         # certification lint rules
 npm audit              # must be 0 high/moderate
 pbiviz start           # dev server -> Power BI Service "Developer visual"
