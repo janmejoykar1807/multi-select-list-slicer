@@ -1,0 +1,6 @@
+{
+    "extends": "../tsconfig.json",
+    "compilerOptions": { "types": ["jest"], "skipLibCheck": true, "esModuleInterop": true },
+    "include": ["./**/*.ts", "../src/parser.ts", "../src/matcher.ts", "../src/filterBuilder.ts", "../src/visual.ts", "../src/settings.ts"],
+    "files": []
+}
