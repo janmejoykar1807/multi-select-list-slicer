@@ -176,11 +176,26 @@
 }
 .mvps-apply {
     flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 30px;
+    min-height: 26px;
     border: none;
     border-radius: 4px;
-    padding: 0 12px;
+    padding: 0 10px;
     background: var(--mvps-accent);
     color: #ffffff !important;
+}
+.mvps-apply.icon-only {
+    padding: 0;
+    width: 30px;
+}
+.mvps-apply-icon {
+    width: 15px;
+    height: 15px;
+    flex: 0 0 auto;
 }
 
 .mvps-chips {
@@ -255,4 +270,28 @@
     .mvps-summary { display: none; }
     .mvps-toolbar { justify-content: space-between; }
     .mvps-seg-btn { padding: 2px 6px; }
+}
+
+/* Manual search: button states and the "not applied yet" hint */
+.mvps-apply.idle {
+    opacity: 0.55;
+}
+.mvps-apply.pending {
+    font-weight: 600;
+    box-shadow: 0 0 0 2px var(--mvps-bg), 0 0 0 4px var(--mvps-accent);
+}
+.mvps.pending .mvps-message {
+    opacity: 1;
+    font-style: normal;
+    font-weight: 600;
+    color: var(--mvps-accent);
+}
+.mvps.pending .mvps-chip {
+    border-style: dashed;
+    border-color: var(--mvps-accent);
+}
+@media (prefers-reduced-motion: no-preference) {
+    .mvps-apply.pending {
+        transition: box-shadow 0.15s;
+    }
 }

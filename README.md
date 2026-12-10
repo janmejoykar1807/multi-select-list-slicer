@@ -6,7 +6,7 @@ Paste a list of values from Excel, CSV, a SQL `IN (...)` list or anything else, 
 
 ## Install
 
-1. Download `MultiSelectListSlicer.1.0.0.0.pbiviz` from [Releases](https://github.com/janmejoykar1807/multi-select-list-slicer/releases).
+1. Download the latest `MultiSelectListSlicer.<version>.pbiviz` from [Releases](https://github.com/janmejoykar1807/multi-select-list-slicer/releases).
 2. In Power BI Desktop: **Visualizations pane → … (Get more visuals) → Import a visual from a file**, then pick the file.
 3. Add one or more fields to **Fields to search**, then paste values into the slicer.
 
@@ -24,11 +24,12 @@ Paste a list of values from Excel, CSV, a SQL `IN (...)` list or anything else, 
 | 6 | Include / Exclude | A toggle in the visual switches between In and Not In. Exclude mode strikes through the chips. |
 | 7 | Chips + not-found | Each chip shows its match count and has a × button. Values with no match get a dashed red outline, and **Remove not found** clears them in one click. |
 | 8 | Bookmarks, reset, sync | The visual rebuilds its chips from the active filter when you open a bookmark, use Reset to default, or sync slicers. Its state is saved with the report. |
-| 9 | Keyboard | Enter applies, Shift+Enter adds a new line, and Backspace on an empty box removes the last chip. All controls are buttons you can reach with Tab. |
+| 9 | Keyboard | Enter applies (runs the search), Shift+Enter adds a new line, and Backspace on an empty box removes the last chip. All controls are buttons you can reach with Tab. |
 | 10 | Heading + description | Optional heading (text, size, color, bold, alignment) and description text above the input. Defaults are off; the description default text explains how to paste. |
 | 11 | Resizing | Readers can drag the corner of the input box to resize it. The ⤢ button opens the slicer in focus mode. The layout adapts when the author makes the visual small (one scrolling row of chips) or narrow. The outer frame is resized by the report author in Edit mode, as for every Power BI visual. |
 | 12 | Empty state | "Show no data until values are entered" filters the report to nothing until values are pasted. It can show a message, and the author can let readers switch it on or off in the visual. |
-| 13 | Certification-ready | No external requests, no `innerHTML`, no `eval`, Rendering Events API, high-contrast mode, context menu, `npm audit` clean. |
+| 13 | Search button (optional) | Turn on "Filter only when Search is clicked" and pasting, typing, removing chips, Include/Exclude and "Remove not found" only stage changes. The report filters when the reader clicks the **magnifying-glass** Search button or presses Enter. Clear still resets at once. Button text and hint text can be changed. |
+| 14 | Certification-ready | No external requests, no `innerHTML`, no `eval`, Rendering Events API, high-contrast mode, context menu, `npm audit` clean. |
 
 ## 2. How the filter is built
 
@@ -54,9 +55,11 @@ The visual loads distinct values in 30,000-row windows and calls `fetchMoreData`
 | | Case sensitive | Off |
 | | Quoted values match exactly | On |
 | Input | Split on comma / semicolon / pipe / space | On / On / On / Off |
-| | Apply on paste | On (when off, an Apply button appears) |
 | | Let readers resize the input box | On |
 | | Input box hint text | "Paste or type values (Excel, CSV, 'quoted')…" |
+| Search button | Filter only when Search is clicked | Off (filters as soon as values are pasted) |
+| | Button label (tooltip) / Show label next to icon | "Search" / Off (icon only) |
+| | Show hint while not applied / hint text | On / "Click Search to filter the report" |
 | Empty state | Show no data until values are entered | Off |
 | | Let readers switch this on or off | Off |
 | | Show message while empty / message text | On / "Enter values to see data" |
@@ -70,7 +73,7 @@ The visual loads distinct values in 30,000-row windows and calls `fetchMoreData`
 ```bash
 npm install -g powerbi-visuals-tools   # latest
 npm install
-npm test               # 31 unit + DOM tests (parser, matcher, filters, visual flow)
+npm test               # 36 unit + DOM tests (parser, matcher, filters, visual flow)
 npm run eslint         # certification lint rules
 npm audit              # must be 0 high/moderate
 pbiviz start           # dev server -> Power BI Service "Developer visual"

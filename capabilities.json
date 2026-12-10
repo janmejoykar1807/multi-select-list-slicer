@@ -198,6 +198,35 @@
                 }
             }
         },
+        "search": {
+            "properties": {
+                "requireSearch": {
+                    "type": {
+                        "bool": true
+                    }
+                },
+                "buttonText": {
+                    "type": {
+                        "text": true
+                    }
+                },
+                "showButtonText": {
+                    "type": {
+                        "bool": true
+                    }
+                },
+                "showPendingHint": {
+                    "type": {
+                        "bool": true
+                    }
+                },
+                "pendingText": {
+                    "type": {
+                        "text": true
+                    }
+                }
+            }
+        },
         "emptyState": {
             "properties": {
                 "emptyUntilSelected": {
