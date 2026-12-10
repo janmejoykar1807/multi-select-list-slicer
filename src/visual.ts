@@ -22,7 +22,7 @@ import ISelectionManager = powerbi.extensibility.ISelectionManager;
 import FilterAction = powerbi.FilterAction;
 import DataViewMetadataColumn = powerbi.DataViewMetadataColumn;
 
-import { VisualFormattingSettingsModel, readState } from "./settings";
+import { VisualFormattingSettingsModel, readState, DEFAULT_SEARCH_TEXT } from "./settings";
 import { parseInput, Token, ParseOptions } from "./parser";
 import { matchRows, MatchOptions, MatchMode, CellValue, MatchResult } from "./matcher";
 import { buildBasicFilter, buildTupleFilter, coerceToColumnType } from "./filterBuilder";
@@ -72,6 +72,7 @@ export class Visual implements IVisual {
     private clearBtn: HTMLButtonElement;
     private input: HTMLTextAreaElement;
     private applyBtn: HTMLButtonElement;
+    private applyLabel: HTMLSpanElement;
     private chips: HTMLElement;
     private footer: HTMLElement;
     private removeNotFoundBtn: HTMLButtonElement;
@@ -94,6 +95,8 @@ export class Visual implements IVisual {
     private isInFocus = false;
     /** Reader's choice from the in-visual switch; null = use the format pane setting */
     private readerEmpty: boolean | null = null;
+    /** Reports saved with 1.0.x and "Apply on paste" off keep their Apply-button behaviour */
+    private legacyManual = false;
 
     constructor(options: VisualConstructorOptions) {
         this.host = options.host;
@@ -164,7 +167,7 @@ export class Visual implements IVisual {
         this.input.addEventListener("input", (e: Event) => {
             // fires after the pasted text is inserted, so it can be tokenized right away
             if ((e as InputEvent).inputType === "insertFromPaste") {
-                this.consumeInput(this.settings.input.autoApply.value);
+                this.consumeInput(!this.isManual());
             }
         });
         this.input.addEventListener("keydown", (e: KeyboardEvent) => {
@@ -173,12 +176,14 @@ export class Visual implements IVisual {
                 this.consumeInput(true);
             } else if (e.key === "Backspace" && this.input.value === "" && this.tokens.length) {
                 this.tokens.pop();
-                this.commit(this.settings.input.autoApply.value);
+                this.commit(!this.isManual());
             }
         });
 
         this.applyBtn = this.el("button", "mvps-apply", inputRow);
-        this.applyBtn.textContent = "Apply";
+        this.applyBtn.appendChild(this.magnifierIcon());
+        this.applyLabel = this.el("span", "mvps-apply-label", this.applyBtn);
+        this.applyLabel.textContent = DEFAULT_SEARCH_TEXT;
         this.applyBtn.addEventListener("click", () => this.consumeInput(true));
 
         this.chips = this.el("div", "mvps-chips", this.root);
@@ -198,8 +203,35 @@ export class Visual implements IVisual {
         this.removeNotFoundBtn.textContent = "Remove not found";
         this.removeNotFoundBtn.addEventListener("click", () => {
             this.tokens = this.tokens.filter((_t, i) => (this.match.tokenHits[i] || 0) > 0);
-            this.commit(true);
+            this.commit(!this.isManual());
         });
+    }
+
+    /** Magnifying-glass icon for the Search button (built with DOM APIs, no markup strings). */
+    private magnifierIcon(): SVGSVGElement {
+        const ns = "http://www.w3.org/2000/svg";
+        const svg = document.createElementNS(ns, "svg");
+        svg.setAttribute("viewBox", "0 0 16 16");
+        svg.setAttribute("aria-hidden", "true");
+        svg.setAttribute("focusable", "false");
+        svg.setAttribute("class", "mvps-apply-icon");
+        const circle = document.createElementNS(ns, "circle");
+        circle.setAttribute("cx", "6.5");
+        circle.setAttribute("cy", "6.5");
+        circle.setAttribute("r", "4.5");
+        const handle = document.createElementNS(ns, "line");
+        handle.setAttribute("x1", "10");
+        handle.setAttribute("y1", "10");
+        handle.setAttribute("x2", "14");
+        handle.setAttribute("y2", "14");
+        [circle, handle].forEach((e) => {
+            e.setAttribute("fill", "none");
+            e.setAttribute("stroke", "currentColor");
+            e.setAttribute("stroke-width", "2");
+            e.setAttribute("stroke-linecap", "round");
+            svg.appendChild(e);
+        });
+        return svg;
     }
 
     // ------------------------------------------------------------ Actions
@@ -246,7 +278,16 @@ export class Visual implements IVisual {
     private setExclude(v: boolean): void {
         if (this.exclude === v) return;
         this.exclude = v;
-        this.commit(true);
+        this.commit(!this.isManual());
+    }
+
+    /**
+     * Manual search: paste, typing, removing chips, Include/Exclude and "Remove not found"
+     * only stage changes; the report is filtered when Search is clicked (or Enter is pressed).
+     * Clear still resets the filter immediately.
+     */
+    private isManual(): boolean {
+        return this.settings.search.requireSearch.value || this.legacyManual;
     }
 
     /** Recompute matches, render, and optionally push the filter to Power BI. */
@@ -433,6 +474,10 @@ export class Visual implements IVisual {
         try {
             const dv = options.dataViews && options.dataViews[0];
             this.settings = this.formattingSettingsService.populateFormattingSettingsModel(VisualFormattingSettingsModel, dv);
+            const objs = dv && dv.metadata && dv.metadata.objects;
+            const searchObj = objs && objs["search"];
+            this.legacyManual = !!(objs && objs["input"] && objs["input"]["autoApply"] === false &&
+                !(searchObj && searchObj["requireSearch"] !== undefined));
 
             if (!this.initialized) {
                 const state = readState(dv);
@@ -569,8 +614,18 @@ export class Visual implements IVisual {
         this.summary.textContent = summary;
         this.clearBtn.style.display = this.tokens.length ? "" : "none";
 
-        const auto = this.settings.input.autoApply.value;
-        this.applyBtn.style.display = !auto || this.dirty ? "" : "none";
+        const manual = this.isManual();
+        const pending = manual && this.dirty;
+        const label = this.settings.search.buttonText.value.trim() || DEFAULT_SEARCH_TEXT;
+        this.applyLabel.textContent = label;
+        this.applyLabel.style.display = this.settings.search.showButtonText.value ? "" : "none";
+        this.applyBtn.classList.toggle("icon-only", !this.settings.search.showButtonText.value);
+        this.applyBtn.title = pending ? `${label} (changes not applied yet)` : label;
+        this.applyBtn.setAttribute("aria-label", this.applyBtn.title);
+        this.applyBtn.style.display = manual || this.dirty ? "" : "none";
+        this.applyBtn.classList.toggle("pending", pending);
+        this.applyBtn.classList.toggle("idle", manual && !this.dirty);
+        this.root.classList.toggle("pending", pending);
 
         // chips
         const frag = document.createDocumentFragment();
@@ -592,7 +647,7 @@ export class Visual implements IVisual {
             x.disabled = this.host.hostCapabilities.allowInteractions === false;
             x.addEventListener("click", () => {
                 this.tokens.splice(i, 1);
-                this.commit(this.settings.input.autoApply.value);
+                this.commit(!this.isManual());
             });
             frag.appendChild(chip);
         });
@@ -613,7 +668,10 @@ export class Visual implements IVisual {
             const box = this.el("div", "mvps-empty", this.chips);
             box.textContent = es.messageText.value;
         }
-        if (this.loadingMore) {
+        const sc = this.settings.search;
+        if (pending && sc.showPendingHint.value && sc.pendingText.value.trim()) {
+            msg = sc.pendingText.value;
+        } else if (this.loadingMore) {
             msg = `Loading values… (${this.rows.length.toLocaleString()} so far)`;
         } else if (this.moreDataAvailable && this.needsFullData()) {
             msg = `Matched against the first ${this.rows.length.toLocaleString()} values only (data limit).`;

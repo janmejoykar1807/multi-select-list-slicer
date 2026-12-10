@@ -73,7 +73,6 @@ class InputCard extends Card {
     splitOnSemicolon = new formattingSettings.ToggleSwitch({ name: "splitOnSemicolon", displayName: "Split on semicolon", value: true });
     splitOnPipe = new formattingSettings.ToggleSwitch({ name: "splitOnPipe", displayName: "Split on pipe ( | )", value: true });
     splitOnSpace = new formattingSettings.ToggleSwitch({ name: "splitOnSpace", displayName: "Split on space", value: false });
-    autoApply = new formattingSettings.ToggleSwitch({ name: "autoApply", displayName: "Apply on paste", value: true });
     resizableInput = new formattingSettings.ToggleSwitch({ name: "resizableInput", displayName: "Let readers resize the input box", value: true });
     placeholder = new formattingSettings.TextInput({
         name: "placeholder",
@@ -83,7 +82,7 @@ class InputCard extends Card {
     });
     name = "input";
     displayName = "Input";
-    slices: Slice[] = [this.splitOnComma, this.splitOnSemicolon, this.splitOnPipe, this.splitOnSpace, this.autoApply, this.resizableInput, this.placeholder];
+    slices: Slice[] = [this.splitOnComma, this.splitOnSemicolon, this.splitOnPipe, this.splitOnSpace, this.resizableInput, this.placeholder];
 }
 
 class DisplayCard extends Card {
@@ -100,6 +99,20 @@ class DisplayCard extends Card {
     name = "display";
     displayName = "Display";
     slices: Slice[] = [this.showModeToggle, this.showNotFound, this.showCounts, this.fontSize, this.fontColor, this.background, this.chipColor, this.excludeChipColor, this.notFoundColor, this.accentColor];
+}
+
+export const DEFAULT_SEARCH_TEXT = "Search";
+export const DEFAULT_PENDING_TEXT = "Click Search to filter the report";
+
+class SearchCard extends Card {
+    requireSearch = new formattingSettings.ToggleSwitch({ name: "requireSearch", displayName: "Filter only when Search is clicked", value: false });
+    buttonText = new formattingSettings.TextInput({ name: "buttonText", displayName: "Button label (tooltip)", value: DEFAULT_SEARCH_TEXT, placeholder: DEFAULT_SEARCH_TEXT });
+    showButtonText = new formattingSettings.ToggleSwitch({ name: "showButtonText", displayName: "Show label next to icon", value: false });
+    showPendingHint = new formattingSettings.ToggleSwitch({ name: "showPendingHint", displayName: "Show hint while not applied", value: true });
+    pendingText = new formattingSettings.TextInput({ name: "pendingText", displayName: "Hint text", value: DEFAULT_PENDING_TEXT, placeholder: DEFAULT_PENDING_TEXT });
+    name = "search";
+    displayName = "Search button";
+    slices: Slice[] = [this.requireSearch, this.buttonText, this.showButtonText, this.showPendingHint, this.pendingText];
 }
 
 class LayoutCard extends Card {
@@ -126,10 +139,11 @@ export class VisualFormattingSettingsModel extends Model {
     header = new HeaderCard();
     matching = new MatchingCard();
     input = new InputCard();
+    search = new SearchCard();
     emptyState = new EmptyStateCard();
     layout = new LayoutCard();
     display = new DisplayCard();
-    cards = [this.header, this.matching, this.input, this.emptyState, this.layout, this.display];
+    cards = [this.header, this.matching, this.input, this.search, this.emptyState, this.layout, this.display];
 }
 
 /** Hidden persisted state (not shown in the formatting pane). */
