@@ -164,3 +164,91 @@ test("heading, description, focus-mode button and adaptive classes", () => {
     (el.querySelector(".mvps-icon-btn") as HTMLButtonElement).click();
     expect(host.switchFocusModeState).toHaveBeenCalledWith(true);
 });
+
+test("manual search: changes wait for the Search button", () => {
+    const { host, applied } = makeHost();
+    const el = document.createElement("div");
+    const v = new Visual({ element: el, host } as never);
+    const dv = withObjects(dataView(["T.C"], [["SO-1"], ["SO-2"], ["PO-3"]]), { search: { requireSearch: true, buttonText: "Find" } });
+    v.update(opts(dv));
+    const btn = el.querySelector(".mvps-apply") as HTMLButtonElement;
+    expect(btn.getAttribute("aria-label")).toBe("Find");
+    expect(btn.querySelector("svg.mvps-apply-icon")).not.toBeNull();
+    expect((btn.querySelector(".mvps-apply-label") as HTMLElement).style.display).toBe("none");
+    expect(btn.style.display).toBe("");
+    expect(btn.classList.contains("idle")).toBe(true);
+
+    // paste -> chips appear, nothing applied, hint shown
+    const ta = el.querySelector("textarea") as HTMLTextAreaElement;
+    ta.value = "SO";
+    ta.dispatchEvent(new InputEvent("input", { inputType: "insertFromPaste" }));
+    expect(el.querySelectorAll(".mvps-chip").length).toBe(1);
+    expect(applied.length).toBe(0);
+    expect(btn.classList.contains("pending")).toBe(true);
+    expect(el.querySelector(".mvps-message")!.textContent).toBe("Click Search to filter the report");
+
+    // include/exclude also waits
+    (el.querySelectorAll(".mvps-seg-btn")[1] as HTMLButtonElement).click();
+    expect(applied.length).toBe(0);
+
+    // Search applies everything at once
+    btn.click();
+    const last = applied[applied.length - 1] as { f: { operator: string; values: string[] } };
+    expect(last.f.operator).toBe("NotIn");
+    expect(last.f.values).toEqual(["SO-1", "SO-2"]);
+    expect(btn.classList.contains("pending")).toBe(false);
+    expect(el.querySelector(".mvps-message")!.textContent).toBe("");
+
+    // removing a chip waits again; Clear applies immediately
+    (el.querySelector(".mvps-chip-x") as HTMLButtonElement).click();
+    expect(applied.length).toBe(1);
+    (Array.from(el.querySelectorAll("button")).find(b => b.textContent === "Clear") as HTMLButtonElement).click();
+    expect((applied[applied.length - 1] as { action: number }).action).toBe(1);
+});
+
+test("Enter key runs the search in manual mode", () => {
+    const { host, applied } = makeHost();
+    const el = document.createElement("div");
+    const v = new Visual({ element: el, host } as never);
+    v.update(opts(withObjects(dataView(["T.C"], [["a"], ["b"]]), { search: { requireSearch: true } })));
+    const ta = el.querySelector("textarea") as HTMLTextAreaElement;
+    ta.value = "a";
+    ta.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }));
+    expect((applied[applied.length - 1] as { f: { values: string[] } }).f.values).toEqual(["a"]);
+});
+
+test("automatic mode (default) hides the Search button and applies on paste", () => {
+    const { host, applied } = makeHost();
+    const el = document.createElement("div");
+    const v = new Visual({ element: el, host } as never);
+    v.update(opts(dataView(["T.C"], [["a"], ["b"]])));
+    expect((el.querySelector(".mvps-apply") as HTMLButtonElement).style.display).toBe("none");
+    const ta = el.querySelector("textarea") as HTMLTextAreaElement;
+    ta.value = "a";
+    ta.dispatchEvent(new InputEvent("input", { inputType: "insertFromPaste" }));
+    expect(applied.length).toBe(1);
+});
+
+test("reports saved with 1.0.x 'Apply on paste' off stay in manual mode", () => {
+    const { host, applied } = makeHost();
+    const el = document.createElement("div");
+    const v = new Visual({ element: el, host } as never);
+    v.update(opts(withObjects(dataView(["T.C"], [["a"]]), { input: { autoApply: false } })));
+    const ta = el.querySelector("textarea") as HTMLTextAreaElement;
+    ta.value = "a";
+    ta.dispatchEvent(new InputEvent("input", { inputType: "insertFromPaste" }));
+    expect(applied.length).toBe(0);
+    expect((el.querySelector(".mvps-apply") as HTMLButtonElement).getAttribute("aria-label")).toBe("Search (changes not applied yet)");
+});
+
+test("Search button can show its label next to the magnifier", () => {
+    const { host } = makeHost();
+    const el = document.createElement("div");
+    const v = new Visual({ element: el, host } as never);
+    v.update(opts(withObjects(dataView(["T.C"], [["a"]]), { search: { requireSearch: true, showButtonText: true, buttonText: "Go" } })));
+    const btn = el.querySelector(".mvps-apply") as HTMLButtonElement;
+    const lab = btn.querySelector(".mvps-apply-label") as HTMLElement;
+    expect(lab.textContent).toBe("Go");
+    expect(lab.style.display).toBe("");
+    expect(btn.classList.contains("icon-only")).toBe(false);
+});
