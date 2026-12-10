@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" width="300" height="300">
+  <rect width="300" height="300" rx="56" fill="#118DFF"/>
+  <!-- matched chips -->
+  <rect x="44" y="62" width="126" height="44" rx="22" fill="#FFFFFF"/>
+  <rect x="44" y="128" width="104" height="44" rx="22" fill="#FFFFFF"/>
+  <!-- not-found chip -->
+  <rect x="47" y="197" width="122" height="38" rx="19" fill="none" stroke="#FFFFFF" stroke-opacity="0.65" stroke-width="6" stroke-dasharray="14 10"/>
+  <!-- funnel -->
+  <path d="M192 100 H266 L241 136 V210 L216 226 V136 Z" fill="#0B3B6E" stroke="#0B3B6E" stroke-width="10" stroke-linejoin="round"/>
+</svg>
