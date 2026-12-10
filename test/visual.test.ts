@@ -217,11 +217,11 @@ test("Enter key runs the search in manual mode", () => {
     expect((applied[applied.length - 1] as { f: { values: string[] } }).f.values).toEqual(["a"]);
 });
 
-test("automatic mode (default) hides the Search button and applies on paste", () => {
+test("automatic mode (Search button turned off) hides the button and applies on paste", () => {
     const { host, applied } = makeHost();
     const el = document.createElement("div");
     const v = new Visual({ element: el, host } as never);
-    v.update(opts(dataView(["T.C"], [["a"], ["b"]])));
+    v.update(opts(withObjects(dataView(["T.C"], [["a"], ["b"]]), { search: { requireSearch: false } })));
     expect((el.querySelector(".mvps-apply") as HTMLButtonElement).style.display).toBe("none");
     const ta = el.querySelector("textarea") as HTMLTextAreaElement;
     ta.value = "a";
@@ -251,4 +251,112 @@ test("Search button can show its label next to the magnifier", () => {
     expect(lab.textContent).toBe("Go");
     expect(lab.style.display).toBe("");
     expect(btn.classList.contains("icon-only")).toBe(false);
+});
+
+test("Search button is on by default", () => {
+    const { host, applied } = makeHost();
+    const el = document.createElement("div");
+    const v = new Visual({ element: el, host } as never);
+    v.update(opts(dataView(["T.C"], [["a"], ["b"]])));
+    expect((el.querySelector(".mvps-apply") as HTMLButtonElement).style.display).toBe("");
+    const ta = el.querySelector("textarea") as HTMLTextAreaElement;
+    ta.value = "a";
+    ta.dispatchEvent(new InputEvent("input", { inputType: "insertFromPaste" }));
+    expect(applied.length).toBe(0);
+});
+
+function typeInto(ta: HTMLTextAreaElement, text: string) {
+    ta.value = text;
+    ta.dispatchEvent(new InputEvent("input", { inputType: "insertText" }));
+}
+
+test("typing shows the closest values; arrow keys + Enter pick one as an exact chip", () => {
+    const { host, applied } = makeHost();
+    const el = document.createElement("div");
+    const v = new Visual({ element: el, host } as never);
+    v.update(opts(dataView(["Sales.Customer"], [["Contoso Ltd"], ["Contoso East"], ["Fabrikam, Inc."], ["Acme"]])));
+    const ta = el.querySelector("textarea") as HTMLTextAreaElement;
+    typeInto(ta, "cont");
+    const box = el.querySelector(".mvps-suggest") as HTMLElement;
+    expect(box.style.display).toBe("");
+    const items = Array.from(box.querySelectorAll(".mvps-suggest-item")).map(i => (i.querySelector(".mvps-suggest-text") as HTMLElement).textContent);
+    expect(items).toEqual(["Contoso Ltd", "Contoso East"].sort((a, b) => a.length - b.length || a.localeCompare(b)));
+    expect(box.querySelector(".mvps-suggest-hit")!.textContent).toBe("Cont");
+    expect(ta.getAttribute("aria-expanded")).toBe("true");
+
+    ta.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown" }));
+    expect(box.querySelector(".mvps-suggest-item.active")).not.toBeNull();
+    ta.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }));
+    const chip = el.querySelector(".mvps-chip-text") as HTMLElement;
+    expect(chip.textContent).toBe('"Contoso Ltd"');
+    expect(ta.value).toBe("");
+    expect(box.style.display).toBe("none");
+    expect(applied.length).toBe(0); // Search button on by default: picking only stages
+});
+
+test("Enter without choosing a suggestion keeps the typed text (contains search)", () => {
+    const { host, applied } = makeHost();
+    const el = document.createElement("div");
+    const v = new Visual({ element: el, host } as never);
+    v.update(opts(dataView(["T.C"], [["Contoso Ltd"], ["Contoso East"]])));
+    const ta = el.querySelector("textarea") as HTMLTextAreaElement;
+    typeInto(ta, "contoso");
+    ta.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }));
+    expect((el.querySelector(".mvps-chip-text") as HTMLElement).textContent).toBe("contoso");
+    const last = applied[applied.length - 1] as { f: { values: string[] } };
+    expect(last.f.values.sort()).toEqual(["Contoso East", "Contoso Ltd"]);
+});
+
+test("clicking a suggestion adds it; misspellings get a close match; Escape closes", () => {
+    const { host } = makeHost();
+    const el = document.createElement("div");
+    const v = new Visual({ element: el, host } as never);
+    v.update(opts(dataView(["T.Id", "T.Name"], [["SO-1", "Northwind Traders"], ["SO-2", "Fabrikam"]])));
+    const ta = el.querySelector("textarea") as HTMLTextAreaElement;
+    typeInto(ta, "fabrkam");
+    const box = el.querySelector(".mvps-suggest") as HTMLElement;
+    const first = box.querySelector(".mvps-suggest-item") as HTMLElement;
+    expect(first.querySelector(".mvps-suggest-near")).not.toBeNull();
+    expect(first.querySelector(".mvps-suggest-field")!.textContent).toBe("T.Name");
+    first.click();
+    expect((el.querySelector(".mvps-chip-text") as HTMLElement).textContent).toBe('"Fabrikam"');
+
+    typeInto(ta, "north");
+    expect(box.style.display).toBe("");
+    ta.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    expect(box.style.display).toBe("none");
+});
+
+test("suggestions can be turned off", () => {
+    const { host } = makeHost();
+    const el = document.createElement("div");
+    const v = new Visual({ element: el, host } as never);
+    v.update(opts(withObjects(dataView(["T.C"], [["Contoso"]]), { input: { showSuggestions: false } })));
+    const ta = el.querySelector("textarea") as HTMLTextAreaElement;
+    typeInto(ta, "con");
+    expect((el.querySelector(".mvps-suggest") as HTMLElement).style.display).toBe("none");
+});
+
+test("Search button colors and Include/Exclude text size and color can be customized", () => {
+    const { host } = makeHost();
+    const el = document.createElement("div");
+    const v = new Visual({ element: el, host } as never);
+    v.update(opts(withObjects(dataView(["T.C"], [["a"]]), {
+        search: { buttonColor: { solid: { color: "#107C10" } }, iconColor: { solid: { color: "#000000" } } },
+        display: { modeFontSize: 15, modeColor: { solid: { color: "#8764B8" } } }
+    })));
+    expect(el.style.getPropertyValue("--mvps-search-bg")).toBe("#107C10");
+    expect(el.style.getPropertyValue("--mvps-search-fg")).toBe("#000000");
+    expect(el.style.getPropertyValue("--mvps-mode-font-size")).toBe("15px");
+    expect(el.style.getPropertyValue("--mvps-mode-color")).toBe("#8764B8");
+});
+
+test("defaults keep the Power BI blue and 11px toggle text", () => {
+    const { host } = makeHost();
+    const el = document.createElement("div");
+    const v = new Visual({ element: el, host } as never);
+    v.update(opts(dataView(["T.C"], [["a"]])));
+    expect(el.style.getPropertyValue("--mvps-search-bg")).toBe("#118DFF");
+    expect(el.style.getPropertyValue("--mvps-search-fg")).toBe("#FFFFFF");
+    expect(el.style.getPropertyValue("--mvps-mode-font-size")).toBe("11px");
 });
