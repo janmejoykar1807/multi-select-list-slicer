@@ -28,8 +28,9 @@ Paste a list of values from Excel, CSV, a SQL `IN (...)` list or anything else, 
 | 10 | Heading + description | Optional heading (text, size, color, bold, alignment) and description text above the input. Defaults are off; the description default text explains how to paste. |
 | 11 | Resizing | Readers can drag the corner of the input box to resize it. The ⤢ button opens the slicer in focus mode. The layout adapts when the author makes the visual small (one scrolling row of chips) or narrow. The outer frame is resized by the report author in Edit mode, as for every Power BI visual. |
 | 12 | Empty state | "Show no data until values are entered" filters the report to nothing until values are pasted. It can show a message, and the author can let readers switch it on or off in the visual. |
-| 13 | Search button (optional) | Turn on "Filter only when Search is clicked" and pasting, typing, removing chips, Include/Exclude and "Remove not found" only stage changes. The report filters when the reader clicks the **magnifying-glass** Search button or presses Enter. Clear still resets at once. Button text and hint text can be changed. |
-| 14 | Certification-ready | No external requests, no `innerHTML`, no `eval`, Rendering Events API, high-contrast mode, context menu, `npm audit` clean. |
+| 13 | Search button (on by default) | Turn on "Filter only when Search is clicked" and pasting, typing, removing chips, Include/Exclude and "Remove not found" only stage changes. The report filters when the reader clicks the **magnifying-glass** Search button or presses Enter. Clear still resets at once. Button text and hint text can be changed. |
+| 14 | Type-ahead suggestions | While typing, a list under the box shows the closest values from the bound fields: exact, starts with, word starts with, contains, then close spellings (typos). Pick with a click or the arrow keys + Enter; the value is added as an exact chip. Enter without picking keeps what was typed. |
+| 15 | Certification-ready | No external requests, no `innerHTML`, no `eval`, Rendering Events API, high-contrast mode, context menu, `npm audit` clean. |
 
 ## 2. How the filter is built
 
@@ -56,9 +57,11 @@ The visual loads distinct values in 30,000-row windows and calls `fetchMoreData`
 | | Quoted values match exactly | On |
 | Input | Split on comma / semicolon / pipe / space | On / On / On / Off |
 | | Let readers resize the input box | On |
-| | Input box hint text | "Paste or type values (Excel, CSV, 'quoted')…" |
-| Search button | Filter only when Search is clicked | Off (filters as soon as values are pasted) |
+| | Suggest matching values while typing / number of suggestions | On / 8 (3–20) |
+| | Input box hint text | "Paste or type values…" |
+| Search button | Filter only when Search is clicked | On (turn off to filter as soon as values are pasted) |
 | | Button label (tooltip) / Show label next to icon | "Search" / Off (icon only) |
+| | Button color / icon and label color | #118DFF / #FFFFFF |
 | | Show hint while not applied / hint text | On / "Click Search to filter the report" |
 | Empty state | Show no data until values are entered | Off |
 | | Let readers switch this on or off | Off |
@@ -66,6 +69,7 @@ The visual loads distinct values in 30,000-row windows and calls `fetchMoreData`
 | Layout | Show expand (focus mode) button | On |
 | | Adapt layout to small sizes | On |
 | Display | Show Include/Exclude toggle, Highlight not found, Show match counts | On |
+| | Include/Exclude text size / selected color | 11 / #118DFF |
 | | Text size, text color, input background, chip colors (include/exclude), not-found color, accent color | Power BI default palette |
 
 ## 4. Develop
@@ -73,7 +77,7 @@ The visual loads distinct values in 30,000-row windows and calls `fetchMoreData`
 ```bash
 npm install -g powerbi-visuals-tools   # latest
 npm install
-npm test               # 36 unit + DOM tests (parser, matcher, filters, visual flow)
+npm test               # 54 unit + DOM tests (parser, matcher, filters, visual flow)
 npm run eslint         # certification lint rules
 npm audit              # must be 0 high/moderate
 pbiviz start           # dev server -> Power BI Service "Developer visual"
@@ -87,6 +91,7 @@ To test in Power BI Desktop, use **Import a visual from a file** and select `dis
 |------|---------|
 | `src/parser.ts` | Clipboard text → tokens (delimiters, quotes, wildcards, de-duplication) |
 | `src/matcher.ts` | Token → predicate; matches rows; per-token hit counts |
+| `src/suggest.ts` | Type-ahead ranking: exact, prefix, word start, contains, close spelling |
 | `src/filterBuilder.ts` | Basic / Tuple JSON filters, filter target resolution, type conversion |
 | `src/settings.ts` | Formatting pane model + persisted state reader |
 | `src/visual.ts` | DOM, events, fetchMoreData, bookmark sync, rendering events |
@@ -129,6 +134,7 @@ To test in Power BI Desktop, use **Import a visual from a file** and select `dis
 - A reader's choice in the "Hide data until values are entered" switch lasts for their session; it is not saved to the report.
 - Date fields match against `yyyy-mm-dd` text. For other date formats, bind a text version of the column.
 - When opening a bookmark changes the filter, the chips are rebuilt from the filter's exact values, not the original contains or wildcard terms. Saving the report keeps the original terms.
+- Suggestions come from the values loaded into the visual (up to the data limit above).
 - Every pasted value is matched against all bound fields; you can't send a value to one specific field.
 
 ## 7. License
