@@ -6,7 +6,7 @@ Paste a list of values from Excel, CSV, a SQL `IN (...)` list or anything else, 
 
 ## Install
 
-1. Download `MultiSelectListSlicer.1.0.0.0.pbiviz` from [Releases](https://github.com/janmejoykar1807/multi-select-list-slicer/releases).
+1. Download the latest `MultiSelectListSlicer.<version>.pbiviz` from [Releases](https://github.com/janmejoykar1807/multi-select-list-slicer/releases).
 2. In Power BI Desktop: **Visualizations pane → … (Get more visuals) → Import a visual from a file**, then pick the file.
 3. Add one or more fields to **Fields to search**, then paste values into the slicer.
 
