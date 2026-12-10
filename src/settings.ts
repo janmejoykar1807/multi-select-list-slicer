@@ -74,19 +74,23 @@ class InputCard extends Card {
     splitOnPipe = new formattingSettings.ToggleSwitch({ name: "splitOnPipe", displayName: "Split on pipe ( | )", value: true });
     splitOnSpace = new formattingSettings.ToggleSwitch({ name: "splitOnSpace", displayName: "Split on space", value: false });
     resizableInput = new formattingSettings.ToggleSwitch({ name: "resizableInput", displayName: "Let readers resize the input box", value: true });
+    showSuggestions = new formattingSettings.ToggleSwitch({ name: "showSuggestions", displayName: "Suggest matching values while typing", value: true });
+    maxSuggestions = new formattingSettings.NumUpDown({ name: "maxSuggestions", displayName: "Number of suggestions", value: 8, options: { minValue: { type: powerbi.visuals.ValidatorType.Min, value: 3 }, maxValue: { type: powerbi.visuals.ValidatorType.Max, value: 20 } } });
     placeholder = new formattingSettings.TextInput({
         name: "placeholder",
         displayName: "Input box hint text",
-        value: "Paste or type values (Excel, CSV, 'quoted')…",
+        value: "Paste or type values…",
         placeholder: ""
     });
     name = "input";
     displayName = "Input";
-    slices: Slice[] = [this.splitOnComma, this.splitOnSemicolon, this.splitOnPipe, this.splitOnSpace, this.resizableInput, this.placeholder];
+    slices: Slice[] = [this.splitOnComma, this.splitOnSemicolon, this.splitOnPipe, this.splitOnSpace, this.resizableInput, this.showSuggestions, this.maxSuggestions, this.placeholder];
 }
 
 class DisplayCard extends Card {
     showModeToggle = new formattingSettings.ToggleSwitch({ name: "showModeToggle", displayName: "Show Include/Exclude toggle", value: true });
+    modeFontSize = new formattingSettings.NumUpDown({ name: "modeFontSize", displayName: "Include/Exclude text size", value: 11, options: { minValue: { type: powerbi.visuals.ValidatorType.Min, value: 8 }, maxValue: { type: powerbi.visuals.ValidatorType.Max, value: 24 } } });
+    modeColor = new formattingSettings.ColorPicker({ name: "modeColor", displayName: "Include/Exclude selected color", value: { value: "#118DFF" } });
     showNotFound = new formattingSettings.ToggleSwitch({ name: "showNotFound", displayName: "Highlight values not found", value: true });
     showCounts = new formattingSettings.ToggleSwitch({ name: "showCounts", displayName: "Show match counts", value: true });
     fontSize = new formattingSettings.NumUpDown({ name: "fontSize", displayName: "Text size", value: 11, options: { minValue: { type: powerbi.visuals.ValidatorType.Min, value: 8 }, maxValue: { type: powerbi.visuals.ValidatorType.Max, value: 24 } } });
@@ -98,21 +102,23 @@ class DisplayCard extends Card {
     accentColor = new formattingSettings.ColorPicker({ name: "accentColor", displayName: "Accent color", value: { value: "#118DFF" } });
     name = "display";
     displayName = "Display";
-    slices: Slice[] = [this.showModeToggle, this.showNotFound, this.showCounts, this.fontSize, this.fontColor, this.background, this.chipColor, this.excludeChipColor, this.notFoundColor, this.accentColor];
+    slices: Slice[] = [this.showModeToggle, this.modeFontSize, this.modeColor, this.showNotFound, this.showCounts, this.fontSize, this.fontColor, this.background, this.chipColor, this.excludeChipColor, this.notFoundColor, this.accentColor];
 }
 
 export const DEFAULT_SEARCH_TEXT = "Search";
 export const DEFAULT_PENDING_TEXT = "Click Search to filter the report";
 
 class SearchCard extends Card {
-    requireSearch = new formattingSettings.ToggleSwitch({ name: "requireSearch", displayName: "Filter only when Search is clicked", value: false });
+    requireSearch = new formattingSettings.ToggleSwitch({ name: "requireSearch", displayName: "Filter only when Search is clicked", value: true });
     buttonText = new formattingSettings.TextInput({ name: "buttonText", displayName: "Button label (tooltip)", value: DEFAULT_SEARCH_TEXT, placeholder: DEFAULT_SEARCH_TEXT });
     showButtonText = new formattingSettings.ToggleSwitch({ name: "showButtonText", displayName: "Show label next to icon", value: false });
+    buttonColor = new formattingSettings.ColorPicker({ name: "buttonColor", displayName: "Button color", value: { value: "#118DFF" } });
+    iconColor = new formattingSettings.ColorPicker({ name: "iconColor", displayName: "Icon and label color", value: { value: "#FFFFFF" } });
     showPendingHint = new formattingSettings.ToggleSwitch({ name: "showPendingHint", displayName: "Show hint while not applied", value: true });
     pendingText = new formattingSettings.TextInput({ name: "pendingText", displayName: "Hint text", value: DEFAULT_PENDING_TEXT, placeholder: DEFAULT_PENDING_TEXT });
     name = "search";
     displayName = "Search button";
-    slices: Slice[] = [this.requireSearch, this.buttonText, this.showButtonText, this.showPendingHint, this.pendingText];
+    slices: Slice[] = [this.requireSearch, this.buttonText, this.showButtonText, this.buttonColor, this.iconColor, this.showPendingHint, this.pendingText];
 }
 
 class LayoutCard extends Card {

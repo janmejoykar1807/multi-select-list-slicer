@@ -118,7 +118,8 @@
 .mvps-seg {
     display: inline-flex;
     flex: 0 0 auto;
-    border: 1px solid var(--mvps-accent);
+    font-size: var(--mvps-mode-font-size, var(--mvps-font-size));
+    border: 1px solid var(--mvps-mode-color, var(--mvps-accent));
     border-radius: 4px;
     overflow: hidden;
 }
@@ -128,8 +129,11 @@
     border: none;
     padding: 2px 10px;
 }
+.mvps-seg-btn {
+    font-size: inherit !important;
+}
 .mvps-seg-btn.active {
-    background: var(--mvps-accent);
+    background: var(--mvps-mode-color, var(--mvps-accent));
     color: #ffffff;
 }
 
@@ -152,6 +156,7 @@
 }
 
 .mvps-input-row {
+    position: relative;
     display: flex;
     gap: 6px;
     flex: 0 0 auto;
@@ -185,8 +190,8 @@
     border: none;
     border-radius: 4px;
     padding: 0 10px;
-    background: var(--mvps-accent);
-    color: #ffffff !important;
+    background: var(--mvps-search-bg, var(--mvps-accent));
+    color: var(--mvps-search-fg, #ffffff) !important;
 }
 .mvps-apply.icon-only {
     padding: 0;
@@ -278,7 +283,7 @@
 }
 .mvps-apply.pending {
     font-weight: 600;
-    box-shadow: 0 0 0 2px var(--mvps-bg), 0 0 0 4px var(--mvps-accent);
+    box-shadow: 0 0 0 2px var(--mvps-bg), 0 0 0 4px var(--mvps-search-bg, var(--mvps-accent));
 }
 .mvps.pending .mvps-message {
     opacity: 1;
@@ -294,4 +299,49 @@
     .mvps-apply.pending {
         transition: box-shadow 0.15s;
     }
+}
+
+/* Type-ahead suggestions */
+.mvps-suggest {
+    position: absolute;
+    top: calc(100% + 2px);
+    left: 0;
+    right: 0;
+    z-index: 10;
+    overflow-y: auto;
+    background: var(--mvps-bg);
+    border: 1px solid #c8c6c4;
+    border-radius: 4px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+    padding: 2px 0;
+}
+.mvps-suggest-item {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    padding: 4px 8px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.mvps-suggest-item.active {
+    background: var(--mvps-chip-bg);
+    box-shadow: inset 3px 0 0 var(--mvps-accent);
+}
+.mvps-suggest-text {
+    flex: 1 1 auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.mvps-suggest-hit {
+    font-weight: 700;
+    color: var(--mvps-accent);
+}
+.mvps-suggest-field,
+.mvps-suggest-near {
+    flex: 0 0 auto;
+    font-size: 0.85em;
+    opacity: 0.6;
+}
+.mvps-suggest-near {
+    font-style: italic;
 }

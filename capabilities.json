@@ -195,6 +195,16 @@
                     "type": {
                         "bool": true
                     }
+                },
+                "showSuggestions": {
+                    "type": {
+                        "bool": true
+                    }
+                },
+                "maxSuggestions": {
+                    "type": {
+                        "numeric": true
+                    }
                 }
             }
         },
@@ -213,6 +223,24 @@
                 "showButtonText": {
                     "type": {
                         "bool": true
+                    }
+                },
+                "buttonColor": {
+                    "type": {
+                        "fill": {
+                            "solid": {
+                                "color": true
+                            }
+                        }
+                    }
+                },
+                "iconColor": {
+                    "type": {
+                        "fill": {
+                            "solid": {
+                                "color": true
+                            }
+                        }
                     }
                 },
                 "showPendingHint": {
@@ -270,6 +298,22 @@
                 "showModeToggle": {
                     "type": {
                         "bool": true
+                    }
+                },
+                "modeFontSize": {
+                    "type": {
+                        "formatting": {
+                            "fontSize": true
+                        }
+                    }
+                },
+                "modeColor": {
+                    "type": {
+                        "fill": {
+                            "solid": {
+                                "color": true
+                            }
+                        }
                     }
                 },
                 "showNotFound": {
