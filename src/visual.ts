@@ -24,8 +24,9 @@ import DataViewMetadataColumn = powerbi.DataViewMetadataColumn;
 
 import { VisualFormattingSettingsModel, readState, DEFAULT_SEARCH_TEXT } from "./settings";
 import { parseInput, Token, ParseOptions } from "./parser";
-import { matchRows, MatchOptions, MatchMode, CellValue, MatchResult } from "./matcher";
+import { matchRows, MatchOptions, MatchMode, CellValue, MatchResult, cellToText } from "./matcher";
 import { buildBasicFilter, buildTupleFilter, coerceToColumnType } from "./filterBuilder";
+import { getSuggestions, currentFragment, Suggestion, SuggestValue } from "./suggest";
 
 /**
  * "Show no data until values are entered" applies a filter on a value that
@@ -73,6 +74,7 @@ export class Visual implements IVisual {
     private input: HTMLTextAreaElement;
     private applyBtn: HTMLButtonElement;
     private applyLabel: HTMLSpanElement;
+    private suggestBox: HTMLElement;
     private chips: HTMLElement;
     private footer: HTMLElement;
     private removeNotFoundBtn: HTMLButtonElement;
@@ -97,6 +99,12 @@ export class Visual implements IVisual {
     private readerEmpty: boolean | null = null;
     /** Reports saved with 1.0.x and "Apply on paste" off keep their Apply-button behaviour */
     private legacyManual = false;
+    /** Type-ahead state */
+    private suggestValues: SuggestValue[] = [];
+    private suggestions: Suggestion[] = [];
+    private activeSuggestion = -1;
+    private static instanceCount = 0;
+    private readonly uid = ++Visual.instanceCount;
 
     constructor(options: VisualConstructorOptions) {
         this.host = options.host;
@@ -167,11 +175,36 @@ export class Visual implements IVisual {
         this.input.addEventListener("input", (e: Event) => {
             // fires after the pasted text is inserted, so it can be tokenized right away
             if ((e as InputEvent).inputType === "insertFromPaste") {
+                this.closeSuggestions();
                 this.consumeInput(!this.isManual());
+            } else {
+                this.updateSuggestions();
             }
         });
+        this.input.addEventListener("blur", () => this.closeSuggestions());
         this.input.addEventListener("keydown", (e: KeyboardEvent) => {
+            const open = this.suggestions.length > 0;
+            if (open && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
+                e.preventDefault();
+                const n = this.suggestions.length;
+                this.activeSuggestion = e.key === "ArrowDown"
+                    ? (this.activeSuggestion + 1) % n
+                    : (this.activeSuggestion <= 0 ? n - 1 : this.activeSuggestion - 1);
+                this.renderSuggestions();
+                return;
+            }
+            if (open && e.key === "Escape") {
+                e.preventDefault();
+                this.closeSuggestions();
+                return;
+            }
+            if (open && e.key === "Enter" && !e.shiftKey && this.activeSuggestion >= 0) {
+                e.preventDefault();
+                this.pickSuggestion(this.suggestions[this.activeSuggestion]);
+                return;
+            }
             if (e.key === "Enter" && !e.shiftKey) {
+                this.closeSuggestions();
                 e.preventDefault();
                 this.consumeInput(true);
             } else if (e.key === "Backspace" && this.input.value === "" && this.tokens.length) {
@@ -184,7 +217,21 @@ export class Visual implements IVisual {
         this.applyBtn.appendChild(this.magnifierIcon());
         this.applyLabel = this.el("span", "mvps-apply-label", this.applyBtn);
         this.applyLabel.textContent = DEFAULT_SEARCH_TEXT;
-        this.applyBtn.addEventListener("click", () => this.consumeInput(true));
+        this.applyBtn.addEventListener("click", () => {
+            this.closeSuggestions();
+            this.consumeInput(true);
+        });
+
+        this.suggestBox = this.el("div", "mvps-suggest", inputRow);
+        this.suggestBox.id = `mvps-suggest-${this.uid}`;
+        this.suggestBox.setAttribute("role", "listbox");
+        this.suggestBox.style.display = "none";
+        // keep focus in the input while clicking a suggestion
+        this.suggestBox.addEventListener("mousedown", (e: MouseEvent) => e.preventDefault());
+        this.input.setAttribute("role", "combobox");
+        this.input.setAttribute("aria-autocomplete", "list");
+        this.input.setAttribute("aria-controls", this.suggestBox.id);
+        this.input.setAttribute("aria-expanded", "false");
 
         this.chips = this.el("div", "mvps-chips", this.root);
         this.chips.setAttribute("role", "list");
@@ -232,6 +279,107 @@ export class Visual implements IVisual {
             svg.appendChild(e);
         });
         return svg;
+    }
+
+    // ------------------------------------------------------------ Suggestions
+
+    private updateSuggestions(): void {
+        const inp = this.settings.input;
+        const fragment = currentFragment(this.input.value);
+        if (!inp.showSuggestions.value || fragment.length === 0 || !this.suggestValues.length) {
+            this.closeSuggestions();
+            return;
+        }
+        const cs = this.settings.matching.caseSensitive.value;
+        const exclude = new Set(this.tokens.map((t) => (cs ? t.text : t.text.toLowerCase())));
+        this.suggestions = getSuggestions(this.suggestValues, fragment, {
+            caseSensitive: cs,
+            max: inp.maxSuggestions.value,
+            exclude
+        });
+        this.activeSuggestion = -1; // nothing pre-selected: Enter keeps what was typed
+        this.renderSuggestions();
+    }
+
+    private closeSuggestions(): void {
+        if (!this.suggestions.length && this.suggestBox.style.display === "none") return;
+        this.suggestions = [];
+        this.activeSuggestion = -1;
+        this.renderSuggestions();
+    }
+
+    /** Adds the chosen value as an exact (quoted) chip and removes the half-typed text. */
+    private pickSuggestion(sg: Suggestion): void {
+        const text = this.input.value;
+        const fragment = currentFragment(text);
+        let cut = text.length;
+        if (fragment.length) {
+            const at = text.toLowerCase().lastIndexOf(fragment.toLowerCase());
+            if (at >= 0) cut = at;
+        }
+        // drop a leading quote the user may have typed before the fragment
+        this.input.value = text.substring(0, cut).replace(/["'\u201C\u2018]$/, "");
+        const exists = this.tokens.some((t) => t.text === sg.text && t.quoted);
+        if (!exists) this.tokens.push({ text: sg.text, quoted: true, isWildcard: false });
+        this.suggestions = [];
+        this.activeSuggestion = -1;
+        this.renderSuggestions();
+        this.commit(!this.isManual());
+        this.input.focus();
+    }
+
+    private renderSuggestions(): void {
+        const box = this.suggestBox;
+        const list = this.suggestions;
+        if (!list.length) {
+            box.style.display = "none";
+            box.replaceChildren();
+            this.input.setAttribute("aria-expanded", "false");
+            this.input.removeAttribute("aria-activedescendant");
+            return;
+        }
+        const showField = this.columns.length > 1;
+        const frag = document.createDocumentFragment();
+        list.forEach((sg, i) => {
+            const opt = this.el("div", "mvps-suggest-item" + (i === this.activeSuggestion ? " active" : ""));
+            opt.id = `${box.id}-opt-${i}`;
+            opt.setAttribute("role", "option");
+            opt.setAttribute("aria-selected", String(i === this.activeSuggestion));
+            const label = this.el("span", "mvps-suggest-text", opt);
+            if (sg.start >= 0) {
+                this.el("span", "", label).textContent = sg.text.substring(0, sg.start);
+                this.el("span", "mvps-suggest-hit", label).textContent = sg.text.substring(sg.start, sg.end);
+                this.el("span", "", label).textContent = sg.text.substring(sg.end);
+            } else {
+                label.textContent = sg.text;
+                const near = this.el("span", "mvps-suggest-near", opt);
+                near.textContent = "close match";
+            }
+            if (showField) {
+                const f = this.el("span", "mvps-suggest-field", opt);
+                f.textContent = sg.field;
+            }
+            opt.addEventListener("click", () => this.pickSuggestion(sg));
+            opt.addEventListener("mousemove", () => {
+                if (this.activeSuggestion !== i) {
+                    this.activeSuggestion = i;
+                    this.renderSuggestions();
+                }
+            });
+            frag.appendChild(opt);
+        });
+        box.replaceChildren(frag);
+        // fit inside the visual: never taller than the space below the input
+        const rowBottom = (box.parentElement as HTMLElement).offsetTop + (box.parentElement as HTMLElement).offsetHeight;
+        const room = Math.max(60, (this.viewport.height || 240) - rowBottom - 6);
+        box.style.maxHeight = Math.min(room, 240) + "px";
+        box.style.display = "";
+        this.input.setAttribute("aria-expanded", "true");
+        const active = this.activeSuggestion >= 0 ? box.children[this.activeSuggestion] as HTMLElement : null;
+        if (active) {
+            this.input.setAttribute("aria-activedescendant", active.id);
+            if (typeof active.scrollIntoView === "function") active.scrollIntoView({ block: "nearest" });
+        }
     }
 
     // ------------------------------------------------------------ Actions
@@ -521,6 +669,7 @@ export class Visual implements IVisual {
         if (!table || !table.columns || !table.columns.length) {
             this.columns = [];
             this.rows = [];
+            this.suggestValues = [];
             this.moreDataAvailable = false;
             this.loadingMore = false;
             return;
@@ -530,6 +679,17 @@ export class Visual implements IVisual {
         }
         this.columns = table.columns;
         this.rows = (table.rows || []) as CellValue[][];
+        this.suggestValues = [];
+        this.columns.forEach((col, c) => {
+            const seen = new Set<string>();
+            for (const r of this.rows) {
+                const t = cellToText(r[c]);
+                if (t && !seen.has(t)) {
+                    seen.add(t);
+                    this.suggestValues.push({ text: t, field: col.displayName });
+                }
+            }
+        });
         this.moreDataAvailable = !!(dv.metadata && dv.metadata.segment);
         this.loadingMore = false;
     }
@@ -552,6 +712,11 @@ export class Visual implements IVisual {
         this.root.style.setProperty("--mvps-accent", accent);
         this.root.style.setProperty("--mvps-chip-bg", chipBg);
         this.root.style.setProperty("--mvps-nf", nfColor);
+        const sc0 = this.settings.search;
+        this.root.style.setProperty("--mvps-search-bg", hc ? palette.foregroundSelected.value : sc0.buttonColor.value.value);
+        this.root.style.setProperty("--mvps-search-fg", hc ? palette.background.value : sc0.iconColor.value.value);
+        this.root.style.setProperty("--mvps-mode-font-size", d.modeFontSize.value + "px");
+        this.root.style.setProperty("--mvps-mode-color", hc ? palette.foregroundSelected.value : d.modeColor.value.value);
 
         // heading + description
         const h = this.settings.header;
