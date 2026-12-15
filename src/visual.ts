@@ -222,7 +222,7 @@ export class Visual implements IVisual {
             this.consumeInput(true);
         });
 
-        this.suggestBox = this.el("div", "mvps-suggest", inputRow);
+        this.suggestBox = this.el("div", "mvps-suggest", this.root);
         this.suggestBox.id = `mvps-suggest-${this.uid}`;
         this.suggestBox.setAttribute("role", "listbox");
         this.suggestBox.style.display = "none";
@@ -252,6 +252,23 @@ export class Visual implements IVisual {
             this.tokens = this.tokens.filter((_t, i) => (this.match.tokenHits[i] || 0) > 0);
             this.commit(!this.isManual());
         });
+    }
+
+    /**
+     * The Search button color and the Include/Exclude selected color follow the Accent color
+     * until the author sets them. The format pane then shows the inherited color too.
+     */
+    private inheritAccent(dv: powerbi.DataView | undefined): void {
+        const objs = dv && dv.metadata && dv.metadata.objects;
+        const accent = this.settings.display.accentColor.value.value;
+        const searchObj = objs && objs["search"];
+        const displayObj = objs && objs["display"];
+        if (!(searchObj && searchObj["buttonColor"] !== undefined)) {
+            this.settings.search.buttonColor.value = { value: accent };
+        }
+        if (!(displayObj && displayObj["modeColor"] !== undefined)) {
+            this.settings.display.modeColor.value = { value: accent };
+        }
     }
 
     /** Magnifying-glass icon for the Search button (built with DOM APIs, no markup strings). */
@@ -334,6 +351,7 @@ export class Visual implements IVisual {
         if (!list.length) {
             box.style.display = "none";
             box.replaceChildren();
+            this.root.classList.remove("suggesting");
             this.input.setAttribute("aria-expanded", "false");
             this.input.removeAttribute("aria-activedescendant");
             return;
@@ -369,11 +387,18 @@ export class Visual implements IVisual {
             frag.appendChild(opt);
         });
         box.replaceChildren(frag);
-        // fit inside the visual: never taller than the space below the input
-        const rowBottom = (box.parentElement as HTMLElement).offsetTop + (box.parentElement as HTMLElement).offsetHeight;
-        const room = Math.max(60, (this.viewport.height || 240) - rowBottom - 6);
-        box.style.maxHeight = Math.min(room, 240) + "px";
+        // The list opens in the slicer's own layout (Power BI clips anything drawn outside a visual):
+        // it takes the space under the input, sized for all suggestions (top 8 by default),
+        // pushing the chips down; on a short slicer it uses what is left and scrolls.
         box.style.display = "";
+        box.style.maxHeight = "";
+        this.root.classList.add("suggesting");
+        const rootRect = this.root.getBoundingClientRect();
+        const boxRect = box.getBoundingClientRect();
+        if (rootRect.height > 0) {
+            const room = Math.floor(rootRect.bottom - boxRect.top - 6);
+            box.style.maxHeight = Math.max(28, room) + "px";
+        }
         this.input.setAttribute("aria-expanded", "true");
         const active = this.activeSuggestion >= 0 ? box.children[this.activeSuggestion] as HTMLElement : null;
         if (active) {
@@ -622,6 +647,7 @@ export class Visual implements IVisual {
         try {
             const dv = options.dataViews && options.dataViews[0];
             this.settings = this.formattingSettingsService.populateFormattingSettingsModel(VisualFormattingSettingsModel, dv);
+            this.inheritAccent(dv);
             const objs = dv && dv.metadata && dv.metadata.objects;
             const searchObj = objs && objs["search"];
             this.legacyManual = !!(objs && objs["input"] && objs["input"]["autoApply"] === false &&
