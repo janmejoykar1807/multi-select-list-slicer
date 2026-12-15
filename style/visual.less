@@ -24,7 +24,7 @@
     }
     button:focus-visible, textarea:focus-visible {
         outline: 2px solid var(--mvps-accent);
-        outline-offset: 1px;
+        outline-offset: -2px;
     }
 }
 
@@ -209,15 +209,17 @@
     display: flex;
     flex-wrap: wrap;
     align-content: flex-start;
-    gap: 4px;
+    gap: 3px;
 }
 .mvps-chip {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
+    gap: 3px;
     max-width: 100%;
-    padding: 1px 2px 1px 8px;
-    border-radius: 12px;
+    font-size: 0.92em;
+    line-height: 1.25;
+    padding: 1px 1px 1px 6px;
+    border-radius: 9px;
     background: var(--mvps-chip-bg);
     border: 1px solid transparent;
 }
@@ -235,15 +237,16 @@
     white-space: nowrap;
 }
 .mvps-chip-count {
-    font-size: 0.85em;
+    font-size: 0.8em;
     opacity: 0.7;
 }
 .mvps-chip-x {
     background: transparent;
     border: none;
-    padding: 0 6px;
+    padding: 0 4px;
     line-height: 1;
-    font-size: 1.2em !important;
+    font-size: 1em !important;
+    opacity: 0.7;
 }
 
 .mvps-footer {
@@ -283,7 +286,8 @@
 }
 .mvps-apply.pending {
     font-weight: 600;
-    box-shadow: 0 0 0 2px var(--mvps-bg), 0 0 0 4px var(--mvps-search-bg, var(--mvps-accent));
+    /* inner ring: drawn inside the button so the visual edge can't cut it off */
+    box-shadow: inset 0 0 0 2px var(--mvps-search-bg, var(--mvps-accent)), inset 0 0 0 4px var(--mvps-bg);
 }
 .mvps.pending .mvps-message {
     opacity: 1;
@@ -303,16 +307,14 @@
 
 /* Type-ahead suggestions */
 .mvps-suggest {
-    position: absolute;
-    top: calc(100% + 2px);
-    left: 0;
-    right: 0;
-    z-index: 10;
+    /* in the layout, not floating: it can never be cut off by the visual's edge */
+    flex: 0 0 auto;
     overflow-y: auto;
+    margin-top: -2px;
     background: var(--mvps-bg);
     border: 1px solid #c8c6c4;
     border-radius: 4px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
     padding: 2px 0;
 }
 .mvps-suggest-item {
@@ -344,4 +346,27 @@
 }
 .mvps-suggest-near {
     font-style: italic;
+}
+
+/* Input focus: accent border inside the box instead of an outside outline */
+.mvps-input:focus,
+.mvps-input:focus-visible {
+    outline: none;
+    border-color: var(--mvps-accent);
+    box-shadow: inset 0 0 0 1px var(--mvps-accent);
+}
+.mvps-apply:focus-visible {
+    outline: 2px solid var(--mvps-search-fg, #ffffff);
+    outline-offset: -4px;
+}
+
+
+.mvps-chip-x:hover {
+    opacity: 1;
+}
+
+/* While suggesting, chips and footer give way to the list */
+.mvps.suggesting {
+    .mvps-chips { min-height: 0; flex: 1 1 0; }
+    .mvps-footer { display: none; }
 }

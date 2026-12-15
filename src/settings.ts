@@ -90,7 +90,7 @@ class InputCard extends Card {
 class DisplayCard extends Card {
     showModeToggle = new formattingSettings.ToggleSwitch({ name: "showModeToggle", displayName: "Show Include/Exclude toggle", value: true });
     modeFontSize = new formattingSettings.NumUpDown({ name: "modeFontSize", displayName: "Include/Exclude text size", value: 11, options: { minValue: { type: powerbi.visuals.ValidatorType.Min, value: 8 }, maxValue: { type: powerbi.visuals.ValidatorType.Max, value: 24 } } });
-    modeColor = new formattingSettings.ColorPicker({ name: "modeColor", displayName: "Include/Exclude selected color", value: { value: "#118DFF" } });
+    modeColor = new formattingSettings.ColorPicker({ name: "modeColor", displayName: "Include/Exclude selected color (follows Accent color until set)", value: { value: "#118DFF" } });
     showNotFound = new formattingSettings.ToggleSwitch({ name: "showNotFound", displayName: "Highlight values not found", value: true });
     showCounts = new formattingSettings.ToggleSwitch({ name: "showCounts", displayName: "Show match counts", value: true });
     fontSize = new formattingSettings.NumUpDown({ name: "fontSize", displayName: "Text size", value: 11, options: { minValue: { type: powerbi.visuals.ValidatorType.Min, value: 8 }, maxValue: { type: powerbi.visuals.ValidatorType.Max, value: 24 } } });
@@ -112,7 +112,7 @@ class SearchCard extends Card {
     requireSearch = new formattingSettings.ToggleSwitch({ name: "requireSearch", displayName: "Filter only when Search is clicked", value: true });
     buttonText = new formattingSettings.TextInput({ name: "buttonText", displayName: "Button label (tooltip)", value: DEFAULT_SEARCH_TEXT, placeholder: DEFAULT_SEARCH_TEXT });
     showButtonText = new formattingSettings.ToggleSwitch({ name: "showButtonText", displayName: "Show label next to icon", value: false });
-    buttonColor = new formattingSettings.ColorPicker({ name: "buttonColor", displayName: "Button color", value: { value: "#118DFF" } });
+    buttonColor = new formattingSettings.ColorPicker({ name: "buttonColor", displayName: "Button color (follows Accent color until set)", value: { value: "#118DFF" } });
     iconColor = new formattingSettings.ColorPicker({ name: "iconColor", displayName: "Icon and label color", value: { value: "#FFFFFF" } });
     showPendingHint = new formattingSettings.ToggleSwitch({ name: "showPendingHint", displayName: "Show hint while not applied", value: true });
     pendingText = new formattingSettings.TextInput({ name: "pendingText", displayName: "Hint text", value: DEFAULT_PENDING_TEXT, placeholder: DEFAULT_PENDING_TEXT });

@@ -360,3 +360,43 @@ test("defaults keep the Power BI blue and 11px toggle text", () => {
     expect(el.style.getPropertyValue("--mvps-search-fg")).toBe("#FFFFFF");
     expect(el.style.getPropertyValue("--mvps-mode-font-size")).toBe("11px");
 });
+
+test("Search button and Include/Exclude follow Accent color until set", () => {
+    const { host } = makeHost();
+    const el = document.createElement("div");
+    const v = new Visual({ element: el, host } as never);
+    v.update(opts(withObjects(dataView(["T.C"], [["a"]]), { display: { accentColor: { solid: { color: "#107C10" } } } })));
+    expect(el.style.getPropertyValue("--mvps-accent")).toBe("#107C10");
+    expect(el.style.getPropertyValue("--mvps-search-bg")).toBe("#107C10");
+    expect(el.style.getPropertyValue("--mvps-mode-color")).toBe("#107C10");
+    // the format pane shows the inherited color
+    const model = v.getFormattingModel() as unknown as { cards: { uid: string; groups: { slices: { uid: string; control: { properties: { value: { value: string } } } }[] }[] }[] };
+    const all = JSON.stringify(model);
+    expect(all).toContain("#107C10");
+
+    // an explicit color wins over the accent
+    v.update(opts(withObjects(dataView(["T.C"], [["a"]]), {
+        display: { accentColor: { solid: { color: "#107C10" } } },
+        search: { buttonColor: { solid: { color: "#D13438" } } }
+    })));
+    expect(el.style.getPropertyValue("--mvps-search-bg")).toBe("#D13438");
+    expect(el.style.getPropertyValue("--mvps-mode-color")).toBe("#107C10");
+});
+
+test("suggestion list opens in the slicer's layout, between the input and the chips", () => {
+    const { host } = makeHost();
+    const el = document.createElement("div");
+    const v = new Visual({ element: el, host } as never);
+    v.update(opts(dataView(["T.C"], Array.from({ length: 12 }, (_, i) => [`SO-${100 + i}`]))));
+    const ta = el.querySelector("textarea") as HTMLTextAreaElement;
+    ta.value = "SO-1";
+    ta.dispatchEvent(new InputEvent("input", { inputType: "insertText" }));
+    const box = el.querySelector(".mvps-suggest") as HTMLElement;
+    expect(box.parentElement).toBe(el);
+    expect((box.previousElementSibling as HTMLElement).classList.contains("mvps-input-row")).toBe(true);
+    expect((box.nextElementSibling as HTMLElement).classList.contains("mvps-chips")).toBe(true);
+    expect(box.querySelectorAll(".mvps-suggest-item").length).toBe(8);
+    expect(el.classList.contains("suggesting")).toBe(true);
+    ta.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    expect(el.classList.contains("suggesting")).toBe(false);
+});
